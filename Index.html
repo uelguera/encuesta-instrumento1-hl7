@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario de interoperabilidad del SGH — IPRESS macro región sur</title>
+<meta name="claude:search" content="Encuesta web por pasos para que hospitales respondan un cuestionario sobre interoperabilidad de su sistema de gestión hospitalaria. El informante acepta el consentimiento, elige su establecimiento de una lista y responde siete bloques de preguntas de opción múltiple con barra de avance. Formulario institucional en azul, tipo Google Forms.">
+
+<style>
+  :root{--az:#1d3f72;--az2:#2f5d9e;--fondo:#f4f6f9;--borde:#d5dbe5;--txt:#1f2937;--gris:#6b7280;--err:#b42318;--ok:#067647}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--txt);font-size:16px;line-height:1.5}
+  header{background:var(--az);color:#fff;padding:18px 16px}
+  header .in{max-width:820px;margin:0 auto}
+  header h1{font-size:1.2rem;margin:0 0 4px}
+  header p{margin:0;font-size:.85rem;opacity:.85}
+  .barra{max-width:820px;margin:14px auto 0;padding:0 16px}
+  .barra .pista{height:8px;background:#dfe4ec;border-radius:4px;overflow:hidden}
+  .barra .avance{height:100%;background:var(--az2);width:0;transition:width .3s}
+  .barra .et{font-size:.8rem;color:var(--gris);margin-top:4px}
+  main{max-width:820px;margin:12px auto 40px;padding:0 16px}
+  .tarjeta{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:22px 20px;margin-bottom:14px}
+  h2{font-size:1.15rem;color:var(--az);margin:0 0 6px}
+  .nota{background:#eef3fb;border-left:4px solid var(--az2);padding:10px 12px;font-size:.9rem;margin:10px 0 4px;border-radius:4px}
+  .preg{padding:16px 0;border-top:1px solid #eef0f4}
+  .preg:first-of-type{border-top:none}
+  .preg.oculta{display:none}
+  .enun{font-weight:600;margin-bottom:8px}
+  .enun .num{color:var(--az2);margin-right:4px}
+  .ayuda{font-size:.82rem;color:var(--gris);font-weight:400;display:block;margin-top:2px}
+  .req{color:var(--err)}
+  label.op{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--borde);border-radius:6px;margin:6px 0;cursor:pointer;background:#fff}
+  label.op:hover{border-color:var(--az2)}
+  label.op.sel{border-color:var(--az2);background:#f2f6fd}
+  label.op.deshab{opacity:.45;cursor:not-allowed}
+  label.op input{margin-top:4px;flex:none}
+  input[type=text],input[type=number],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--borde);border-radius:6px;font:inherit;background:#fff}
+  textarea{min-height:110px;resize:vertical}
+  .otro{margin:4px 0 0 30px;display:none}
+  .otro.vis{display:block}
+  .error-msg{color:var(--err);font-size:.85rem;margin-top:6px;display:none}
+  .preg.con-error .error-msg{display:block}
+  .preg.con-error .enun{color:var(--err)}
+  .ficha{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .ficha div{background:var(--fondo);border-radius:6px;padding:8px 10px}
+  .ficha small{display:block;color:var(--gris);font-size:.75rem}
+  .ficha b{font-size:.95rem}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+  button{font:inherit;padding:10px 20px;border-radius:6px;border:1px solid var(--az);cursor:pointer}
+  .prim{background:var(--az);color:#fff}
+  .prim:disabled{opacity:.6;cursor:wait}
+  .sec{background:#fff;color:var(--az)}
+  .final{text-align:center;padding:36px 20px}
+  .final h2{color:var(--ok)}
+  .aviso-prev{background:#fff7e6;border:1px solid #f5c26b;color:#7a4b00;padding:8px 12px;border-radius:6px;font-size:.85rem;margin-bottom:12px}
+  @media (max-width:600px){.ficha{grid-template-columns:1fr}.tarjeta{padding:18px 14px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Cuestionario sobre interoperabilidad del Sistema de Gestión Hospitalaria (SGH)</h1>
+  <p>Unidad de Posgrado · Facultad de Ingeniería de Sistemas e Informática · Universidad Nacional Mayor de San Marcos</p>
+</div></header>
+
+<div class="barra"><div class="pista"><div class="avance" id="avance"></div></div><div class="et" id="etPaso"></div></div>
+<main id="app"></main>
+
+<script>
+/* ===== Muestra: 30 IPRESS ===== */
+const IPRESS = [
+ ["IPRESS-01","Arequipa","HOSPITAL APLAO","00001382","II-1"],
+ ["IPRESS-02","Arequipa","HOSPITAL REGIONAL HONORIO DELGADO ESPINOZA","00001231","III-1"],
+ ["IPRESS-03","Arequipa","HOSPITAL GOYENECHE","00001232","III-1"],
+ ["IPRESS-04","Arequipa","HOSPITAL DE CAMANA","00001344","II-1"],
+ ["IPRESS-05","Arequipa","INSTITUTO REGIONAL DE ENFERMEDADES NEOPLASICAS DEL SUR","00007397","III-2"],
+ ["IPRESS-06","Arequipa","HOSPITAL CENTRAL DE MAJES ING. ANGEL GABRIEL CHURA GALLEGOS","00016721","II-1"],
+ ["IPRESS-07","Arequipa","HOSPITAL ALTO INCLAN MOLLENDO","00034737","II-E"],
+ ["IPRESS-08","Cusco","QUILLABAMBA","00002421","II-1"],
+ ["IPRESS-09","Cusco","HOSPITAL DE APOYO DEPARTAMENTAL CUSCO","00002289","III-1"],
+ ["IPRESS-10","Cusco","ANTONIO LORENA DEL CUSCO","00002305","III-1"],
+ ["IPRESS-11","Cusco","ALFREDO CALLO RODRIGUEZ","00002378","II-1"],
+ ["IPRESS-12","Cusco","SANTO TOMAS","00002398","II-1"],
+ ["IPRESS-13","Cusco","SAN JUAN DE KIMBIRI VRAEM","00002469","II-1"],
+ ["IPRESS-14","Cusco","TUPAC AMARU","00025210","II-E"],
+ ["IPRESS-15","Cusco","ESPINAR","00007135","II-1"],
+ ["IPRESS-16","Madre de Dios","HOSPITAL SANTA ROSA","00002698","II-1"],
+ ["IPRESS-17","Moquegua","HOSPITAL ILO","00002818","II-1"],
+ ["IPRESS-18","Moquegua","HOSPITAL REGIONAL DE MOQUEGUA","00007732","II-2"],
+ ["IPRESS-19","Tacna","HOSPITAL HIPOLITO UNANUE DE TACNA","00002864","II-2"],
+ ["IPRESS-20","Puno","CARLOS MONJE MEDRANO","00003299","II-2"],
+ ["IPRESS-21","Puno","CARLOS CORNEJO ROSELLO","00002941","II-1"],
+ ["IPRESS-22","Puno","HOSPITAL LUCIO ALDAZABAL PAUCA","00003068","II-1"],
+ ["IPRESS-23","Puno","HOSPITAL ANTONIO BARRIONUEVO (LAMPA)","00003128","II-1"],
+ ["IPRESS-24","Puno","HOSPITAL SANDIA","00003335","II-1"],
+ ["IPRESS-25","Puno","HOSPITAL SAN MARTIN DE PORRES","00031179","II-2"],
+ ["IPRESS-26","Puno","HOSPITAL SAN JUAN DE DIOS","00035288","II-1"],
+ ["IPRESS-27","Puno","JULI","00002990","II-1"],
+ ["IPRESS-28","Puno","HOSPITAL REGIONAL MANUEL NUÑEZ BUTRON","00003251","II-2"],
+ ["IPRESS-29","Puno","ILAVE","00003032","II-1"],
+ ["IPRESS-30","Puno","YUNGUYO","00003349","II-1"]
+];
+
+/* ===== Utilidades ===== */
+const o = (t,v) => ({t, v});            // opción con puntaje
+const d = t => ({t, v:null});            // opción sin puntaje
+const ot = t => ({t, v:null, otro:true}); // «Otro (especifique)»
+const escala4 = (a,b,c,e) => [o(a,0),o(b,1),o(c,2),o(e,3)];
+const RES_APOYO = ["En papel","Se transcriben a mano al SGH desde otro sistema","Se consultan en otro sistema, sin transcribirlos","Se consultan dentro del SGH, de forma integrada"];
+
+/* ===== Cuestionario (Instrumento 1, v1 aprobado 04/12/2026) ===== */
+const PASOS = [
+ {tipo:"consentimiento", titulo:"Consentimiento informado"},
+ {tipo:"datos", titulo:"Datos generales"},
+ {titulo:"Bloque 1. Integración tecnológica", preguntas:[
+  {id:"P1", tx:"¿Qué Sistema de Gestión Hospitalaria (SGH) utiliza su IPRESS?", tipo:"single", ops:[d("Sistema propio (desarrollo propio de la IPRESS)"),d("SIHCE (MINSA)"),d("SISGALENPlus (MINSA)"),d("GalenHos"),d("Sistema comercial de un proveedor"),d("Ninguno: la IPRESS no cuenta con SGH"),ot("Otro (especifique)")]},
+  {id:"P1.1", tx:"¿Cuántos años lleva operando ese sistema?", tipo:"number", min:0, max:60, si:r=>r["P1"]!=null && r["P1"]!==5},
+  {nota:"Si su IPRESS no cuenta con SGH, responda las preguntas siguientes según los sistemas o registros que usa actualmente (hojas de cálculo, aplicativos del MINSA o papel).", si:r=>r["P1"]===5},
+  {id:"P2", tx:"¿Cómo se relacionan los módulos de admisión, historia clínica, laboratorio y farmacia?", tipo:"single", ops:escala4("Son sistemas independientes, sin intercambio de datos","Algunos módulos comparten datos de forma manual o por exportación de archivos","La mayoría está integrada en una plataforma, pero algún módulo funciona aparte","Todos están integrados en una sola plataforma")},
+  {id:"P3", tx:"¿Qué mecanismo usa el SGH para intercambiar información con otros sistemas?", tipo:"single", ops:escala4("Ninguno","Archivos planos (TXT, CSV, Excel)","Servicios web (SOAP o REST) en algunos módulos","Servicios web o mensajería HL7 documentados que cubren los módulos principales")},
+  {id:"P3.1", tx:"¿Con qué sistemas externos tiene una interfaz documentada?", ayuda:"Marque todas las que correspondan.", tipo:"multi", excl:8, si:r=>r["P3"]===2||r["P3"]===3, ops:[d("SIS: consulta de afiliados"),d("RENIEC: validación de identidad"),d("SUSALUD: Acredita"),d("MINSA: REFCON"),d("DIGEMID: SISMED"),d("MINSA: HIS MINSA"),d("SIS: SETI SIS (envío de FUA)"),ot("Otro (especifique)"),d("Ninguno")]},
+  {id:"P3.2", tx:"¿Por qué canal envía su IPRESS los FUA al SIS?", tipo:"single", ops:[d("Solo ARFSIS Web"),d("Solo SETI SIS"),d("Ambos (en transición de ARFSIS Web a SETI SIS)")]},
+  {id:"P3.3", tx:"¿El SGH puede publicar servicios web para que otros sistemas le envíen información (API REST sobre HTTPS)?", tipo:"single", ops:[d("Sí, ya publica servicios web"),d("No los publica, pero la plataforma lo permite"),d("No, la plataforma no lo permite"),d("No sabe")]},
+  {id:"P4", tx:"¿Qué nivel de conectividad existe entre los sistemas HIS, LIS y RIS de su IPRESS?", tipo:"single", ops:escala4("Ninguna","Manual o mediante archivo compartido","Automática en parte de los sistemas","Automática entre los tres sistemas")}
+ ]},
+ {titulo:"Bloque 2. Estandarización de datos", preguntas:[
+  {id:"P5", tx:"¿El SGH utiliza algún estándar de mensajería clínica?", tipo:"single", ops:escala4("Ninguno, y no se ha evaluado adoptar uno","Ninguno, pero se evalúa adoptar HL7 o FHIR","HL7 v2.x, o FHIR en fase piloto","HL7 FHIR o CDA en producción")},
+  {id:"P6", tx:"¿En qué momento se codifica el diagnóstico con la CIE-10?", tipo:"single", ops:escala4("No se codifica en la historia clínica; solo se codifica después, para el FUA","Se codifica en papel y luego se digita","El médico codifica en el sistema, pero no en todos los servicios","El médico codifica en el sistema en todos los servicios, y el sistema lo exige")},
+  {id:"P6.1", tx:"¿Con qué catálogo se codifican los procedimientos y los exámenes (por ejemplo, de laboratorio)?", tipo:"single", ops:escala4("No se codifican; se registran en texto libre","Con códigos propios del hospital","Con el catálogo nacional CPMS en parte de los servicios","Con el catálogo CPMS en todos los servicios y, en laboratorio, también con LOINC")},
+  {id:"P7", tx:"¿Existe un diccionario de datos del SGH?", tipo:"single", ops:escala4("No existe","Existe, pero es parcial o no está actualizado","Existe y está documentado para los módulos principales","Existe, está completo y actualizado")},
+  {id:"P8", tx:"¿Su IPRESS conoce la guía de implementación HL7.FHIR.PE.COREPE del MINSA?", ayuda:"Guía que define cómo intercambiar datos clínicos con el estándar FHIR en el Perú.", tipo:"single", ops:escala4("No la conoce","La conoce, pero no ha evaluado su adopción","Ha evaluado su adopción o tiene un plan para hacerlo","Ha iniciado la implementación de sus perfiles")},
+  {id:"P8.1", tx:"¿Cómo identifica el SGH al paciente en sus registros?", tipo:"single", ops:escala4("Con un número de historia clínica propio del hospital, sin DNI","Con el DNI digitado, sin validarlo","Con el DNI validado en RENIEC mediante una consulta aparte","Con el DNI validado automáticamente en RENIEC mediante servicio web")}
+ ]},
+ {titulo:"Bloque 3. Seguridad de información", preguntas:[
+  {id:"P9", tx:"¿Cómo se autentican los usuarios del SGH?", tipo:"single", ops:escala4("Con usuarios compartidos o sin autenticación","Con usuario y contraseña individuales","Con usuario y contraseña individuales, y una política de contraseñas (caducidad, complejidad, bloqueo)","Con doble factor o certificado digital")},
+  {id:"P10", tx:"¿Existe una política o directiva de seguridad de la información?", tipo:"single", ops:escala4("No existe","Existe, pero se actualizó hace más de dos años","Existe y se actualizó en los últimos dos años","Está vigente y ha sido auditada o alineada a la NTP-ISO/IEC 27001")},
+  {id:"P11", tx:"¿Cómo protege el SGH la información?", tipo:"single", ops:escala4("No cifra la información ni controla el acceso por rol","Controla el acceso por rol, pero no cifra la información","Controla el acceso por rol y cifra la información en tránsito (HTTPS/TLS)","Controla el acceso por rol y cifra la información en tránsito y en la base de datos")},
+  {id:"P12", tx:"¿El SGH registra una bitácora de accesos y modificaciones a la historia clínica?", tipo:"single", ops:escala4("No la registra","La registra, pero nadie la revisa","La registra y se revisa solo ante incidentes","La registra y se revisa periódicamente, al menos una vez al mes")}
+ ]},
+ {titulo:"Bloque 4. Automatización de procesos", preguntas:[
+  {id:"P13", tx:"¿Qué proporción de la historia clínica (anamnesis, evolución, indicaciones y epicrisis) se registra de forma electrónica?", tipo:"single", ops:escala4("Menos del 25 %","Entre el 25 % y el 50 %","Entre el 51 % y el 75 %","Más del 75 %")},
+  {id:"P14", tx:"¿Cómo se tramita la referencia y contrarreferencia de pacientes?", tipo:"single", ops:escala4("Totalmente en papel","En papel, con registro posterior en la plataforma REFCON","Directamente en la plataforma REFCON, aparte del SGH","Desde el SGH, conectado a REFCON mediante el servicio web del MINSA")},
+  {id:"P14.1", tx:"Cuando llega un paciente referido, ¿el personal revisa los resultados remitidos antes de pedir nuevos exámenes?", tipo:"single", ops:[d("Siempre"),d("A veces"),d("Nunca")]},
+  {nota:"P15. Apoyo al diagnóstico y tratamiento: laboratorio, radiología, ecografía y farmacia."},
+  {id:"P15a", tx:"¿Cómo se consultan los resultados de laboratorio?", tipo:"single", ops:RES_APOYO.map((t,i)=>o(t,i))},
+  {id:"P15b", tx:"¿Cómo se consultan los resultados e imágenes de radiología (DICOM)?", tipo:"single", ops:RES_APOYO.map((t,i)=>o(t,i))},
+  {id:"P15c", tx:"¿Cómo se consultan los resultados de ecografía?", tipo:"single", ops:RES_APOYO.map((t,i)=>o(t,i))},
+  {id:"P15d", tx:"¿Cómo se registra la dispensación de medicamentos y cómo se reporta a SISMED (DIGEMID)?", tipo:"single", ops:escala4("En papel, y el reporte a SISMED se digita después","Se registra en hojas de cálculo u otro aplicativo aparte del SGH, y luego se carga a SISMED","Se registra en el módulo de farmacia del SGH, y se exporta o carga a SISMED por archivos","Se registra en el módulo de farmacia del SGH, conectado a SISMED de forma automática")},
+  {id:"P16", tx:"¿Qué alertas automáticas genera el SGH?", ayuda:"Marque todas las que correspondan.", tipo:"multi", excl:3, ops:[o("Alergias",1),o("Interacciones medicamentosas",1),o("Resultados críticos de laboratorio",1),o("Ninguna",0)]}
+ ]},
+ {titulo:"Bloque 5. Gobernanza TI", preguntas:[
+  {id:"P17", tx:"¿Cómo está organizada el área de tecnologías de la información?", tipo:"single", ops:escala4("No hay unidad ni personal designado","Hay personal designado, pero no una unidad formal en el organigrama","Hay una unidad formal en el organigrama","Hay una unidad formal con capacidad propia para desarrollar o mantener el SGH")},
+  {id:"P17.1", tx:"¿Cuántos programadores intervienen en el desarrollo o mantenimiento del SGH en su hospital?", ayuda:"Escriba 0 si no hay ninguno.", tipo:"number", min:0, max:200},
+  {id:"P17.2", tx:"¿Quién mantiene el SGH?", tipo:"single", si:r=>r["P17.1"]===0, ops:[d("MINSA"),d("Proveedor externo"),d("Nadie")]},
+  {id:"P18", tx:"¿Están documentados los roles y responsabilidades de TI (administración de sistemas, seguridad, soporte)?", tipo:"single", ops:escala4("No existen roles definidos","Existen de manera informal","Están documentados en parte","Están documentados y vigentes en los instrumentos de gestión (MOF, ROF o Manual de Perfiles de Puestos)")},
+  {id:"P19", tx:"¿Existe un plan de continuidad operativa o de recuperación ante desastres para el SGH (por ejemplo, el Plan de Contingencia Informática)?", tipo:"single", ops:escala4("No existe","Está en elaboración","Está aprobado, pero no se ha probado","Está aprobado y se probó en el último año")},
+  {id:"P20", tx:"¿Existe un comité o instancia que decida sobre el uso y la calidad de los datos clínicos (por ejemplo, el Comité de Gobierno Digital o el Comité de Historias Clínicas)?", tipo:"single", ops:escala4("No existe","Existe de manera informal","Existe formalmente, pero no sesiona con regularidad","Existe formalmente y sesiona con regularidad")}
+ ]},
+ {titulo:"Bloque 6. Flujos clínicos", preguntas:[
+  {id:"P21", tx:"¿Qué flujos necesita su IPRESS intercambiar electrónicamente con otras IPRESS con mayor prioridad?", ayuda:"Seleccione hasta 3.", tipo:"multi", maxSel:3, ops:[d("Referencia y contrarreferencia"),d("Resultados de laboratorio"),d("Resultados de imágenes"),d("Epicrisis (resumen de alta)"),d("Alergias y medicamentos")]},
+  {id:"P22", tx:"¿Cuántas referencias recibe su IPRESS al mes, aproximadamente?", tipo:"single", ops:[d("Menos de 100"),d("De 100 a 299"),d("De 300 a 499"),d("500 o más")]},
+  {id:"P23", tx:"¿Cuál es el principal problema actual del flujo de referencia y contrarreferencia?", ayuda:"Una sola opción.", tipo:"single", ops:[d("Información clínica incompleta en la hoja de referencia"),d("Demora en la respuesta de la IPRESS de destino"),d("La contrarreferencia no retorna al establecimiento de origen"),d("Registro manual en REFCON, sin integración con el SGH"),d("Pacientes referidos sin cita asignada"),d("Rechazo de la referencia por falta de cupo o de especialista"),d("Referencias que no corresponden a la cartera de servicios del hospital"),ot("Otro (especifique)")]},
+  {id:"P24", tx:"¿Con qué frecuencia se repiten exámenes de laboratorio o de imágenes porque no se tiene acceso a resultados previos?", tipo:"single", ops:[d("Nunca"),d("Rara vez"),d("Ocasionalmente"),d("Frecuentemente"),d("Muy frecuentemente")]},
+  {id:"P25", tx:"¿Qué información considera indispensable que acompañe al paciente referido?", ayuda:"Seleccione hasta 3.", tipo:"multi", maxSel:3, ops:[d("Resumen de la historia clínica"),d("Diagnóstico CIE-10 y motivo de la referencia"),d("Resultados recientes de laboratorio e imágenes"),d("Alergias, medicación actual y antecedentes"),d("Epicrisis y plan de tratamiento"),d("Datos de afiliación al SIS"),ot("Otro (especifique)")]}
+ ]},
+ {titulo:"Bloque 7. Cierre", preguntas:[
+  {id:"P26", tx:"¿La dirección de su IPRESS respaldaría la adopción de un estándar de interoperabilidad como HL7/FHIR, con presupuesto o personal, en los próximos 1 a 2 años?", tipo:"single", ops:[d("Sí, con un plan concreto"),d("Sí, sin un plan concreto"),d("No hay interés actualmente"),d("No sabe")]},
+  {id:"P27", tx:"¿Qué condición considera indispensable para que su IPRESS adopte un modelo de interoperabilidad como el propuesto?", ayuda:"Una sola opción: la principal.", tipo:"single", ops:[d("Lineamientos y normativa del MINSA"),d("Presupuesto para infraestructura y equipamiento"),d("Personal de TI capacitado en HL7/FHIR"),d("Conectividad a internet estable"),d("Respaldo de la dirección y de la DIRESA"),d("Que el proveedor del SGH (MINSA o empresa) desarrolle la conexión"),d("Que el SIS o el MINSA lo exijan como obligatorio"),ot("Otro (especifique)")]},
+  {id:"P28", tx:"¿Desea agregar algún comentario sobre la situación de interoperabilidad de su IPRESS?", ayuda:"Opcional.", tipo:"text", opcional:true}
+ ]}
+];
+
+/* ===== Estado ===== */
+const CLAVE = "instrumento1_borrador_v1";
+let st = {paso:0, consent:false, ipress:"", cargo:"", anios:"", r:{}, otros:{}, enviado:false};
+try { const g = JSON.parse(localStorage.getItem(CLAVE)||"null"); if (g && !g.enviado) st = Object.assign(st, g); } catch(e){}
+const guardarBorrador = () => { try { localStorage.setItem(CLAVE, JSON.stringify(st)); } catch(e){} };
+const EN_APPS_SCRIPT = typeof google !== "undefined" && google.script && google.script.run;
+
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const visible = q => !q.si || q.si(st.r);
+
+/* ===== Render ===== */
+function render(){
+  const total = PASOS.length;
+  document.getElementById("avance").style.width = (st.enviado?100:Math.round(st.paso/total*100))+"%";
+  document.getElementById("etPaso").textContent = st.enviado ? "Completado" : `Paso ${st.paso+1} de ${total}: ${PASOS[st.paso].titulo}`;
+  if (st.enviado) return;
+  const P = PASOS[st.paso];
+  let h = EN_APPS_SCRIPT ? "" : `<div class="aviso-prev">Vista previa: las respuestas no se guardan.</div>`;
+  h += `<div class="tarjeta"><h2>${esc(P.titulo)}</h2>`;
+  if (P.tipo==="consentimiento") h += htmlConsent();
+  else if (P.tipo==="datos") h += htmlDatos();
+  else P.preguntas.forEach(q => h += q.nota ? `<div class="nota preg ${visible(q)?"":"oculta"}" data-nota="1">${esc(q.nota)}</div>` : htmlPreg(q));
+  h += `</div><div class="nav">
+    ${st.paso>0?`<button class="sec" id="btnAtras">Anterior</button>`:"<span></span>"}
+    <button class="prim" id="btnSig">${st.paso===total-1?"Enviar respuestas":"Siguiente"}</button></div>`;
+  app.innerHTML = h;
+  enlazar();
+  window.scrollTo({top:0});
+}
+
+function htmlConsent(){
+  return `<p>Se le invita a participar en una investigación de la Unidad de Posgrado de la Facultad de Ingeniería de Sistemas e Informática de la Universidad Nacional Mayor de San Marcos. El estudio diagnostica el nivel de interoperabilidad de los Sistemas de Gestión Hospitalaria (SGH) de las IPRESS de nivel II y III de la macro región sur, para diseñar un modelo de arquitectura basado en el estándar HL7.</p>
+  <ul>
+   <li>Responder el cuestionario toma alrededor de 20 minutos. Su avance se conserva en este navegador si necesita interrumpirlo.</li>
+   <li>Su participación es voluntaria. Puede dejar de responder en cualquier momento, sin consecuencia para usted ni para su institución.</li>
+   <li>La información se procesará con un código anónimo (IPRESS-01 a IPRESS-30), conforme a la Ley N.° 29733, Ley de Protección de Datos Personales. No se publicarán datos que permitan atribuir una brecha a un establecimiento concreto.</li>
+   <li>Al término del estudio, su IPRESS recibirá un resumen de sus resultados.</li>
+  </ul>
+  <div class="preg" data-id="consent">
+   <label class="op ${st.consent?"sel":""}"><input type="checkbox" id="consent" ${st.consent?"checked":""}> <span><b>He leído la información anterior y acepto participar voluntariamente.</b> <span class="req">*</span></span></label>
+   <div class="error-msg">Debe aceptar para continuar.</div>
+  </div>`;
+}
+
+function htmlDatos(){
+  const sel = IPRESS.find(x=>x[0]===st.ipress);
+  let ops = `<option value="">— Seleccione su IPRESS —</option>`;
+  ["Arequipa","Cusco","Madre de Dios","Moquegua","Puno","Tacna"].forEach(reg=>{
+    ops += `<optgroup label="${reg}">`;
+    IPRESS.filter(x=>x[1]===reg).forEach(x=> ops += `<option value="${x[0]}" ${x[0]===st.ipress?"selected":""}>${esc(x[2])}</option>`);
+    ops += `</optgroup>`;
+  });
+  const cargos = ["Jefe de Estadística e Informática","Jefe de Seguros","Director"];
+  return `<div class="nota">Si no conoce la respuesta de alguna pregunta técnica (bloques 1 a 3), consulte con el área de informática de su IPRESS antes de responder.</div>
+  <div class="preg" data-id="ipress"><div class="enun">IPRESS <span class="req">*</span></div>
+   <select id="selIpress">${ops}</select>
+   <div class="ficha" id="ficha" style="${sel?"":"display:none"}">
+    <div><small>Código RENIPRESS</small><b id="fRen">${sel?sel[3]:""}</b></div>
+    <div><small>Región</small><b id="fReg">${sel?esc(sel[1]):""}</b></div>
+    <div><small>Categoría</small><b id="fCat">${sel?sel[4]:""}</b></div>
+   </div>
+   <div class="error-msg">Seleccione su IPRESS.</div></div>
+  <div class="preg" data-id="cargo"><div class="enun">Cargo del informante <span class="req">*</span></div>
+   ${cargos.map((c,i)=>`<label class="op ${st.cargo===c?"sel":""}"><input type="radio" name="cargo" value="${i}" ${st.cargo===c?"checked":""}> <span>${c}</span></label>`).join("")}
+   <div class="error-msg">Seleccione su cargo.</div></div>
+  <div class="preg" data-id="anios"><div class="enun">Años en el cargo <span class="req">*</span></div>
+   <input type="number" id="anios" min="0" max="50" step="1" value="${esc(st.anios)}" inputmode="numeric">
+   <div class="error-msg">Indique un número entre 0 y 50.</div></div>`;
+}
+
+function htmlPreg(q){
+  const v = st.r[q.id];
+  let h = `<div class="preg ${visible(q)?"":"oculta"}" data-id="${q.id}">
+   <div class="enun"><span class="num">${q.id}.</span>${esc(q.tx)} ${q.opcional?"":'<span class="req">*</span>'}${q.ayuda?`<span class="ayuda">${esc(q.ayuda)}</span>`:""}</div>`;
+  if (q.tipo==="single"||q.tipo==="multi"){
+    const tipoIn = q.tipo==="single"?"radio":"checkbox";
+    q.ops.forEach((op,i)=>{
+      const marc = q.tipo==="single" ? v===i : Array.isArray(v)&&v.includes(i);
+      h += `<label class="op ${marc?"sel":""}"><input type="${tipoIn}" name="${q.id}" value="${i}" ${marc?"checked":""}> <span>${esc(op.t)}</span></label>`;
+      if (op.otro) h += `<div class="otro ${marc?"vis":""}" data-otro="${q.id}"><input type="text" maxlength="200" placeholder="Especifique" value="${esc(st.otros[q.id]||"")}"></div>`;
+    });
+  } else if (q.tipo==="number"){
+    h += `<input type="number" name="${q.id}" min="${q.min}" max="${q.max}" step="1" inputmode="numeric" value="${v==null?"":v}">`;
+  } else {
+    h += `<textarea name="${q.id}" maxlength="2000">${esc(v||"")}</textarea>`;
+  }
+  return h + `<div class="error-msg">Responda esta pregunta.</div></div>`;
+}
+
+/* ===== Eventos ===== */
+function enlazar(){
+  const P = PASOS[st.paso];
+  if (P.tipo==="consentimiento"){
+    const c = document.getElementById("consent");
+    c.onchange = () => { st.consent = c.checked; c.closest("label").classList.toggle("sel", c.checked); guardarBorrador(); };
+  } else if (P.tipo==="datos"){
+    const s = document.getElementById("selIpress");
+    s.onchange = () => {
+      st.ipress = s.value; const x = IPRESS.find(y=>y[0]===s.value);
+      document.getElementById("ficha").style.display = x?"":"none";
+      if (x){ document.getElementById("fRen").textContent=x[3]; document.getElementById("fReg").textContent=x[1]; document.getElementById("fCat").textContent=x[4]; }
+      guardarBorrador();
+    };
+    document.querySelectorAll('input[name=cargo]').forEach(r => r.onchange = () => {
+      st.cargo = ["Jefe de Estadística e Informática","Jefe de Seguros","Director"][+r.value];
+      document.querySelectorAll('input[name=cargo]').forEach(z=>z.closest("label").classList.toggle("sel", z.checked)); guardarBorrador();
+    });
+    const a = document.getElementById("anios"); a.oninput = () => { st.anios = a.value; guardarBorrador(); };
+  } else {
+    P.preguntas.filter(q=>q.id).forEach(q=>{
+      const cont = app.querySelector(`[data-id="${CSS.escape(q.id)}"]`);
+      if (q.tipo==="single"){
+        cont.querySelectorAll("input[type=radio]").forEach(inp => inp.onchange = () => { st.r[q.id] = +inp.value; refrescar(q, cont); });
+      } else if (q.tipo==="multi"){
+        cont.querySelectorAll("input[type=checkbox]").forEach(inp => inp.onchange = () => {
+          let arr = Array.isArray(st.r[q.id]) ? st.r[q.id].slice() : [];
+          const i = +inp.value;
+          if (inp.checked){
+            if (q.excl!=null && i===q.excl) arr = [i];
+            else { arr = arr.filter(x=>x!==q.excl); arr.push(i); }
+          } else arr = arr.filter(x=>x!==i);
+          st.r[q.id] = arr.length?arr.sort((a,b)=>a-b):undefined; refrescar(q, cont);
+        });
+      } else if (q.tipo==="number"){
+        const inp = cont.querySelector("input");
+        inp.oninput = () => { st.r[q.id] = inp.value===""?undefined:Number(inp.value); refrescar(q, cont, true); };
+      } else {
+        const ta = cont.querySelector("textarea"); ta.oninput = () => { st.r[q.id] = ta.value; guardarBorrador(); };
+      }
+      cont.querySelectorAll("[data-otro] input").forEach(inp => inp.oninput = () => { st.otros[q.id] = inp.value; guardarBorrador(); });
+    });
+  }
+  document.getElementById("btnSig").onclick = siguiente;
+  const at = document.getElementById("btnAtras"); if (at) at.onclick = () => { st.paso--; guardarBorrador(); render(); };
+}
+
+function refrescar(q, cont, soloCond){
+  if (!soloCond){
+    const v = st.r[q.id];
+    const lbls = cont.querySelectorAll("label.op");
+    lbls.forEach((l,i)=>{
+      const inp = l.querySelector("input");
+      inp.checked = q.tipo==="single" ? v===i : Array.isArray(v)&&v.includes(i);
+      l.classList.toggle("sel", inp.checked);
+      if (q.maxSel){ const lleno = Array.isArray(v)&&v.length>=q.maxSel; inp.disabled = lleno && !inp.checked; l.classList.toggle("deshab", inp.disabled); }
+    });
+    cont.querySelectorAll("[data-otro]").forEach(div=>{
+      const idx = q.ops.findIndex(op=>op.otro);
+      div.classList.toggle("vis", q.tipo==="single" ? v===idx : Array.isArray(v)&&v.includes(idx));
+    });
+  }
+  cont.classList.remove("con-error");
+  // preguntas condicionales del mismo paso
+  PASOS[st.paso].preguntas.forEach((p,k)=>{
+    if (!p.si) return;
+    const el = p.id ? app.querySelector(`[data-id="${CSS.escape(p.id)}"]`) : app.querySelectorAll("[data-nota]")[0];
+    if (el) el.classList.toggle("oculta", !visible(p));
+  });
+  guardarBorrador();
+}
+
+/* ===== Validación y envío ===== */
+function respondida(q){
+  const v = st.r[q.id];
+  if (q.opcional) return true;
+  if (q.tipo==="number") return typeof v==="number" && Number.isInteger(v) && v>=q.min && v<=q.max;
+  if (q.tipo==="multi") return Array.isArray(v) && v.length>0 && otroOk(q, v);
+  if (q.tipo==="single") return typeof v==="number" && otroOk(q, [v]);
+  return true;
+}
+function otroOk(q, arr){ const idx = q.ops.findIndex(op=>op.otro); return idx<0 || !arr.includes(idx) || (st.otros[q.id]||"").trim().length>0; }
+
+function siguiente(){
+  const P = PASOS[st.paso]; let primero = null;
+  const marcar = (sel, ok) => { const el = app.querySelector(sel); el.classList.toggle("con-error", !ok); if (!ok && !primero) primero = el; };
+  if (P.tipo==="consentimiento") marcar('[data-id="consent"]', st.consent);
+  else if (P.tipo==="datos"){
+    marcar('[data-id="ipress"]', !!st.ipress);
+    marcar('[data-id="cargo"]', !!st.cargo);
+    const n = Number(st.anios); marcar('[data-id="anios"]', st.anios!=="" && Number.isInteger(n) && n>=0 && n<=50);
+  } else P.preguntas.filter(q=>q.id && visible(q)).forEach(q => marcar(`[data-id="${CSS.escape(q.id)}"]`, respondida(q)));
+  if (primero){ primero.scrollIntoView({behavior:"smooth", block:"center"}); return; }
+  if (st.paso < PASOS.length-1){ st.paso++; guardarBorrador(); render(); return; }
+  enviar();
+}
+
+function armarEnvio(){
+  const x = IPRESS.find(y=>y[0]===st.ipress);
+  const resp = {};
+  PASOS.forEach(P => (P.preguntas||[]).filter(q=>q.id).forEach(q=>{
+    if (!visible(q) || st.r[q.id]==null || st.r[q.id]===""){ resp[q.id] = {texto:"", vals:[]}; return; }
+    const v = st.r[q.id];
+    if (q.tipo==="single"||q.tipo==="multi"){
+      const idxs = q.tipo==="single"?[v]:v;
+      resp[q.id] = {
+        texto: idxs.map(i => q.ops[i].otro ? `${q.ops[i].t.replace(" (especifique)","")}: ${(st.otros[q.id]||"").trim()}` : q.ops[i].t).join("; "),
+        vals: idxs.map(i => q.ops[i].v).filter(n => n!=null)
+      };
+    } else resp[q.id] = {texto: String(v), vals:[]};
+  }));
+  return {consentimiento:true, codigo:x[0], region:x[1], nombre:x[2], renipress:x[3], categoria:x[4], cargo:st.cargo, anios:Number(st.anios), resp};
+}
+
+function enviar(){
+  const b = document.getElementById("btnSig"); b.disabled = true; b.textContent = "Enviando…";
+  const datos = armarEnvio();
+  const fin = (folio) => {
+    st.enviado = true; try { localStorage.removeItem(CLAVE); } catch(e){}
+    render();
+    app.innerHTML = `<div class="tarjeta final"><h2>Respuestas registradas</h2>
+      <p>Gracias por su participación. ${folio?`Número de constancia: <b>${esc(folio)}</b>.`:""}</p>
+      <p style="color:var(--gris);font-size:.9rem">Puede cerrar esta ventana.</p></div>`;
+  };
+  if (!EN_APPS_SCRIPT){ console.log("Vista previa — datos que se enviarían:", datos); fin("VISTA-PREVIA"); return; }
+  google.script.run
+    .withSuccessHandler(r => fin(r && r.folio))
+    .withFailureHandler(err => { b.disabled = false; b.textContent = "Enviar respuestas";
+      alertaError("No se pudo registrar. Verifique su conexión e intente de nuevo. Detalle: " + (err && err.message || err)); })
+    .guardarRespuesta(datos);
+}
+function alertaError(msg){
+  let el = document.getElementById("errEnvio");
+  if (!el){ el = document.createElement("div"); el.id="errEnvio"; el.className="aviso-prev"; el.style.borderColor="#f04438"; el.style.color="#b42318"; app.prepend(el); }
+  el.textContent = msg; window.scrollTo({top:0, behavior:"smooth"});
+}
+
+render();
+</script>
+</body>
+</html>
