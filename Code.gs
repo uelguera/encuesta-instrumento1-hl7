@@ -117,6 +117,18 @@ function guardarRespuesta(d) {
   }
 }
 
+/** IPRESS que ya enviaron respuesta: {código: fecha de la primera respuesta}. Lo usa el desplegable. */
+function registradas() {
+  const sh = hoja_();
+  const out = {};
+  if (sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().forEach(r => {
+    if (r[2] && !out[r[2]]) out[r[2]] = r[0] instanceof Date
+      ? Utilities.formatDate(r[0], 'America/Lima', 'dd/MM/yyyy') : String(r[0]);
+  });
+  return out;
+}
+
 /** Ejecutar una vez desde el editor para crear la pestaña y autorizar el script. */
 function inicializar() {
   hoja_();

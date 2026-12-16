@@ -14,7 +14,8 @@
   header .in{max-width:820px;margin:0 auto}
   header h1{font-size:1.2rem;margin:0 0 4px}
   header p{margin:0;font-size:.85rem;opacity:.85}
-  .barra{max-width:820px;margin:14px auto 0;padding:0 16px}
+  .aviso-reg{margin-top:8px;padding:8px 12px;border-left:4px solid #b26a00;background:#fff4e0;color:#7a4a00;font-size:.9rem;border-radius:4px}
+ .barra{max-width:820px;margin:14px auto 0;padding:0 16px}
   .barra .pista{height:8px;background:#dfe4ec;border-radius:4px;overflow:hidden}
   .barra .avance{height:100%;background:var(--az2);width:0;transition:width .3s}
   .barra .et{font-size:.8rem;color:var(--gris);margin-top:4px}
@@ -172,6 +173,7 @@ const PASOS = [
 
 /* ===== Estado ===== */
 const CLAVE = "instrumento1_borrador_v1";
+let REG = {}; // IPRESS ya registradas (se carga desde la hoja)
 let st = {paso:0, consent:false, ipress:"", cargo:"", anios:"", r:{}, otros:{}, enviado:false};
 try { const g = JSON.parse(localStorage.getItem(CLAVE)||"null"); if (g && !g.enviado) st = Object.assign(st, g); } catch(e){}
 const guardarBorrador = () => { try { localStorage.setItem(CLAVE, JSON.stringify(st)); } catch(e){} };
@@ -222,18 +224,21 @@ function htmlConsent(){
   </div>`;
 }
 
+const avisoRegTxt = cod => `Esta IPRESS ya envió su respuesta el ${REG[cod]}. Si envía otra, quedará registrada como repetida.`;
+
 function htmlDatos(){
   const sel = IPRESS.find(x=>x[0]===st.ipress);
   let ops = `<option value="">— Seleccione su IPRESS —</option>`;
   ["Arequipa","Cusco","Madre de Dios","Moquegua","Puno","Tacna"].forEach(reg=>{
     ops += `<optgroup label="${reg}">`;
-    IPRESS.filter(x=>x[1]===reg).forEach(x=> ops += `<option value="${x[0]}" ${x[0]===st.ipress?"selected":""}>${esc(x[2])}</option>`);
+    IPRESS.filter(x=>x[1]===reg).forEach(x=> ops += `<option value="${x[0]}" ${x[0]===st.ipress?"selected":""}>${esc(x[2])}${REG[x[0]]?"  ✓ ya registrada":""}</option>`);
     ops += `</optgroup>`;
   });
   const cargos = ["Jefe de Estadística e Informática","Jefe de Seguros","Director"];
   return `<div class="nota">Si no conoce la respuesta de alguna pregunta técnica (bloques 1 a 3), consulte con el área de informática de su IPRESS antes de responder.</div>
   <div class="preg" data-id="ipress"><div class="enun">IPRESS <span class="req">*</span></div>
    <select id="selIpress">${ops}</select>
+   <div class="aviso-reg" id="avisoReg" style="${sel&&REG[sel[0]]?"":"display:none"}">${sel&&REG[sel[0]]?avisoRegTxt(sel[0]):""}</div>
    <div class="ficha" id="ficha" style="${sel?"":"display:none"}">
     <div><small>Código RENIPRESS</small><b id="fRen">${sel?sel[3]:""}</b></div>
     <div><small>Región</small><b id="fReg">${sel?esc(sel[1]):""}</b></div>
@@ -278,6 +283,7 @@ function enlazar(){
     s.onchange = () => {
       st.ipress = s.value; const x = IPRESS.find(y=>y[0]===s.value);
       document.getElementById("ficha").style.display = x?"":"none";
+      const av = document.getElementById("avisoReg"); av.style.display = (x&&REG[x[0]])?"":"none"; av.textContent = (x&&REG[x[0]])?avisoRegTxt(x[0]):"";
       if (x){ document.getElementById("fRen").textContent=x[3]; document.getElementById("fReg").textContent=x[1]; document.getElementById("fCat").textContent=x[4]; }
       guardarBorrador();
     };
@@ -406,6 +412,7 @@ function alertaError(msg){
 }
 
 render();
+if (EN_APPS_SCRIPT) google.script.run.withSuccessHandler(m => { REG = m || {}; if (PASOS[st.paso] && PASOS[st.paso].tipo==="datos") render(); }).registradas();
 </script>
 </body>
 </html>
