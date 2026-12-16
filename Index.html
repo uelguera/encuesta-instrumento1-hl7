@@ -105,6 +105,7 @@ const o = (t,v) => ({t, v});            // opción con puntaje
 const d = t => ({t, v:null});            // opción sin puntaje
 const ot = t => ({t, v:null, otro:true}); // «Otro (especifique)»
 const escala4 = (a,b,c,e) => [o(a,0),o(b,1),o(c,2),o(e,3)];
+const RES_APOYO_SIN = ["En papel","Se transcriben a mano a otro registro o aplicativo de la IPRESS","Se consultan en el aplicativo del área, sin transcribirlos","Se consultan en un aplicativo integrado con la historia clínica"];
 const RES_APOYO = ["En papel","Se transcriben a mano al SGH desde otro sistema","Se consultan en otro sistema, sin transcribirlos","Se consultan dentro del SGH, de forma integrada"];
 
 /* ===== Cuestionario (Instrumento 1, v1 aprobado 04/12/2026) ===== */
@@ -141,10 +142,10 @@ const PASOS = [
   {id:"P14", tx:"¿Cómo se tramita la referencia y contrarreferencia de pacientes?", tipo:"single", ops:escala4("Totalmente en papel","En papel, con registro posterior en la plataforma REFCON","Directamente en la plataforma REFCON, aparte del SGH","Desde el SGH, conectado a REFCON mediante el servicio web del MINSA")},
   {id:"P14.1", tx:"Cuando llega un paciente referido, ¿el personal revisa los resultados remitidos antes de pedir nuevos exámenes?", tipo:"single", ops:[d("Siempre"),d("A veces"),d("Nunca")]},
   {nota:"P15. Apoyo al diagnóstico y tratamiento: laboratorio, radiología, ecografía y farmacia."},
-  {id:"P15a", tx:"¿Cómo se consultan los resultados de laboratorio?", tipo:"single", ops:RES_APOYO.map((t,i)=>o(t,i))},
-  {id:"P15b", tx:"¿Cómo se consultan los resultados e imágenes de radiología (DICOM)?", tipo:"single", ops:RES_APOYO.map((t,i)=>o(t,i))},
-  {id:"P15c", tx:"¿Cómo se consultan los resultados de ecografía?", tipo:"single", ops:RES_APOYO.map((t,i)=>o(t,i))},
-  {id:"P15d", tx:"¿Cómo se registra la dispensación de medicamentos y cómo se reporta a SISMED (DIGEMID)?", tipo:"single", ops:escala4("En papel, y el reporte a SISMED se digita después","Se registra en hojas de cálculo u otro aplicativo aparte del SGH, y luego se carga a SISMED","Se registra en el módulo de farmacia del SGH, y se exporta o carga a SISMED por archivos","Se registra en el módulo de farmacia del SGH, conectado a SISMED de forma automática")},
+  {id:"P15a", opsSin:RES_APOYO_SIN, tx:"¿Cómo se consultan los resultados de laboratorio?", tipo:"single", ops:RES_APOYO.map((t,i)=>o(t,i))},
+  {id:"P15b", opsSin:RES_APOYO_SIN, tx:"¿Cómo se consultan los resultados e imágenes de radiología (DICOM)?", tipo:"single", ops:RES_APOYO.map((t,i)=>o(t,i))},
+  {id:"P15c", opsSin:RES_APOYO_SIN, tx:"¿Cómo se consultan los resultados de ecografía?", tipo:"single", ops:RES_APOYO.map((t,i)=>o(t,i))},
+  {id:"P15d", opsSin:["En papel, y el reporte a SISMED se digita después","Se registra en hojas de cálculo o en SISMED de escritorio, y luego se carga a SISMED","Se registra en un aplicativo de farmacia, y se exporta o carga a SISMED por archivos","Se registra en un aplicativo de farmacia conectado a SISMED de forma automática"], tx:"¿Cómo se registra la dispensación de medicamentos y cómo se reporta a SISMED (DIGEMID)?", tipo:"single", ops:escala4("En papel, y el reporte a SISMED se digita después","Se registra en hojas de cálculo u otro aplicativo aparte del SGH, y luego se carga a SISMED","Se registra en el módulo de farmacia del SGH, y se exporta o carga a SISMED por archivos","Se registra en el módulo de farmacia del SGH, conectado a SISMED de forma automática")},
   {id:"P16", txSin:"¿Qué alertas automáticas generan los sistemas o aplicativos que usa su IPRESS?", tx:"¿Qué alertas automáticas genera el SGH?", ayuda:"Marque todas las que correspondan.", tipo:"multi", excl:3, ops:[o("Alergias",1),o("Interacciones medicamentosas",1),o("Resultados críticos de laboratorio",1),o("Ninguna",0)]}
  ]},
  {titulo:"Bloque 5. Gobernanza TI", preguntas:[
@@ -180,6 +181,7 @@ const app = document.getElementById("app");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const visible = q => !q.si || q.si(st.r);
 // IPRESS sin SGH (P1 = «Ninguno»): el enunciado se adapta a los aplicativos que usa
+const opTexto = (q, i) => (st.r["P1"]===5 && q.opsSin && q.opsSin[i]) ? q.opsSin[i] : q.ops[i].t;
 const textoQ = q => (st.r["P1"]===5 && q.txSin) ? q.txSin : q.tx;
 
 /* ===== Render ===== */
@@ -250,7 +252,7 @@ function htmlPreg(q){
     const tipoIn = q.tipo==="single"?"radio":"checkbox";
     q.ops.forEach((op,i)=>{
       const marc = q.tipo==="single" ? v===i : Array.isArray(v)&&v.includes(i);
-      h += `<label class="op ${marc?"sel":""}"><input type="${tipoIn}" name="${q.id}" value="${i}" ${marc?"checked":""}> <span>${esc(op.t)}</span></label>`;
+      h += `<label class="op ${marc?"sel":""}"><input type="${tipoIn}" name="${q.id}" value="${i}" ${marc?"checked":""}> <span>${esc(opTexto(q, i))}</span></label>`;
       if (op.otro) h += `<div class="otro ${marc?"vis":""}" data-otro="${q.id}"><input type="text" maxlength="200" placeholder="Especifique" value="${esc(st.otros[q.id]||"")}"></div>`;
     });
   } else if (q.tipo==="number"){
@@ -368,7 +370,7 @@ function armarEnvio(){
     if (q.tipo==="single"||q.tipo==="multi"){
       const idxs = q.tipo==="single"?[v]:v;
       resp[q.id] = {
-        texto: idxs.map(i => q.ops[i].otro ? `${q.ops[i].t.replace(" (especifique)","")}: ${(st.otros[q.id]||"").trim()}` : q.ops[i].t).join("; "),
+        texto: idxs.map(i => q.ops[i].otro ? `${q.ops[i].t.replace(" (especifique)","")}: ${(st.otros[q.id]||"").trim()}` : opTexto(q, i)).join("; "),
         vals: idxs.map(i => q.ops[i].v).filter(n => n!=null)
       };
     } else resp[q.id] = {texto: String(v), vals:[]};
