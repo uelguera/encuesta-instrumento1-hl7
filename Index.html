@@ -120,21 +120,21 @@ const PASOS = [
   {id:"P3.1", tx:"¿Con qué sistemas externos tiene una interfaz documentada?", ayuda:"Marque todas las que correspondan.", tipo:"multi", excl:8, si:r=>r["P3"]===2||r["P3"]===3, ops:[d("SIS: consulta de afiliados"),d("RENIEC: validación de identidad"),d("SUSALUD: Acredita"),d("MINSA: REFCON"),d("DIGEMID: SISMED"),d("MINSA: HIS MINSA"),d("SIS: SETI SIS (envío de FUA)"),ot("Otro (especifique)"),d("Ninguno")]},
   {id:"P3.2", tx:"¿Por qué canal envía su IPRESS los FUA al SIS?", tipo:"single", ops:[d("Solo ARFSIS Web"),d("Solo SETI SIS"),d("Ambos (en transición de ARFSIS Web a SETI SIS)")]},
   {id:"P3.3", tx:"¿El SGH puede publicar servicios web para que otros sistemas le envíen información de forma automática (API REST sobre HTTPS)?", ayuda:"Si no lo sabe, consulte con el área de informática.", tipo:"single", si:r=>r["P1"]!=null && r["P1"]!==5, ops:[d("Sí, ya publica servicios web"),d("No los publica, pero la plataforma lo permite"),d("No, la plataforma no lo permite"),d("No sabe")]},
-  {id:"P4", tx:"¿Cómo se comunican el SGH, el sistema de laboratorio y el sistema de radiología o imágenes de su IPRESS?", tipo:"single", ops:escala4("No se comunican: cada uno trabaja por separado o alguno no existe (se trabaja en papel)","De forma manual: los datos se vuelven a digitar o se pasan por archivo","De forma automática solo entre dos de ellos","De forma automática entre los tres")}
+  {id:"P4", txSin:"¿Cómo se comunican los aplicativos que usa su IPRESS, el sistema de laboratorio y el sistema de radiología o imágenes?", tx:"¿Cómo se comunican el SGH, el sistema de laboratorio y el sistema de radiología o imágenes de su IPRESS?", tipo:"single", ops:escala4("No se comunican: cada uno trabaja por separado o alguno no existe (se trabaja en papel)","De forma manual: los datos se vuelven a digitar o se pasan por archivo","De forma automática solo entre dos de ellos","De forma automática entre los tres")}
  ]},
  {titulo:"Bloque 2. Estandarización de datos", preguntas:[
-  {id:"P5", tx:"¿El SGH utiliza algún estándar de mensajería clínica?", tipo:"single", ops:escala4("Ninguno, y no se ha evaluado adoptar uno","Ninguno, pero se evalúa adoptar HL7 o FHIR","HL7 v2.x, o FHIR en fase piloto","HL7 FHIR o CDA en producción")},
+  {id:"P5", txSin:"¿Los sistemas o aplicativos que usa su IPRESS utilizan algún estándar de mensajería clínica?", tx:"¿El SGH utiliza algún estándar de mensajería clínica?", tipo:"single", ops:escala4("Ninguno, y no se ha evaluado adoptar uno","Ninguno, pero se evalúa adoptar HL7 o FHIR","HL7 v2.x, o FHIR en fase piloto","HL7 FHIR o CDA en producción")},
   {id:"P6", tx:"¿En qué momento se codifica el diagnóstico con la CIE-10?", tipo:"single", ops:escala4("No se codifica en la historia clínica; solo se codifica después, para el FUA","Se codifica en papel y luego se digita","El médico codifica en el sistema, pero no en todos los servicios","El médico codifica en el sistema en todos los servicios, y el sistema lo exige")},
   {id:"P6.1", tx:"¿Con qué catálogo se codifican los procedimientos y los exámenes (por ejemplo, de laboratorio)?", tipo:"single", ops:escala4("No se codifican; se registran en texto libre","Con códigos propios del hospital","Con el catálogo nacional CPMS en parte de los servicios","Con el catálogo CPMS en todos los servicios y, en laboratorio, también con LOINC")},
-  {id:"P7", tx:"¿Existe un diccionario de datos del SGH?", tipo:"single", ops:escala4("No existe","Existe, pero es parcial o no está actualizado","Existe y está documentado para los módulos principales","Existe, está completo y actualizado")},
+  {id:"P7", txSin:"¿Existe un diccionario de datos de los sistemas o aplicativos que usa su IPRESS?", tx:"¿Existe un diccionario de datos del SGH?", tipo:"single", ops:escala4("No existe","Existe, pero es parcial o no está actualizado","Existe y está documentado para los módulos principales","Existe, está completo y actualizado")},
   {id:"P8", tx:"¿Su IPRESS conoce la guía de implementación HL7.FHIR.PE.COREPE del MINSA?", ayuda:"Guía que define cómo intercambiar datos clínicos con el estándar FHIR en el Perú.", tipo:"single", ops:escala4("No la conoce","La conoce, pero no ha evaluado su adopción","Ha evaluado su adopción o tiene un plan para hacerlo","Ha iniciado la implementación de sus perfiles")},
-  {id:"P8.1", tx:"¿Cómo identifica el SGH al paciente en sus registros?", tipo:"single", ops:escala4("Con un número de historia clínica propio del hospital, sin DNI","Con el DNI digitado, sin validarlo","Con el DNI validado en RENIEC mediante una consulta aparte","Con el DNI validado automáticamente en RENIEC mediante servicio web")}
+  {id:"P8.1", txSin:"¿Cómo identifican al paciente los sistemas o registros que usa su IPRESS?", tx:"¿Cómo identifica el SGH al paciente en sus registros?", tipo:"single", ops:escala4("Con un número de historia clínica propio del hospital, sin DNI","Con el DNI digitado, sin validarlo","Con el DNI validado en RENIEC mediante una consulta aparte","Con el DNI validado automáticamente en RENIEC mediante servicio web")}
  ]},
  {titulo:"Bloque 3. Seguridad de información", preguntas:[
-  {id:"P9", tx:"¿Cómo se autentican los usuarios del SGH?", tipo:"single", ops:escala4("Con usuarios compartidos o sin autenticación","Con usuario y contraseña individuales","Con usuario y contraseña individuales, y una política de contraseñas (caducidad, complejidad, bloqueo)","Con doble factor o certificado digital")},
+  {id:"P9", txSin:"¿Cómo se autentican los usuarios de los sistemas o aplicativos que usa su IPRESS (por ejemplo, SISMED, HIS MINSA o ARFSIS Web)?", tx:"¿Cómo se autentican los usuarios del SGH?", tipo:"single", ops:escala4("Con usuarios compartidos o sin autenticación","Con usuario y contraseña individuales","Con usuario y contraseña individuales, y una política de contraseñas (caducidad, complejidad, bloqueo)","Con doble factor o certificado digital")},
   {id:"P10", tx:"¿Existe una política o directiva de seguridad de la información?", tipo:"single", ops:escala4("No existe","Existe, pero se actualizó hace más de dos años","Existe y se actualizó en los últimos dos años","Está vigente y ha sido auditada o alineada a la NTP-ISO/IEC 27001")},
-  {id:"P11", tx:"¿Cómo protege el SGH la información?", tipo:"single", ops:escala4("No cifra la información ni controla el acceso por rol","Controla el acceso por rol, pero no cifra la información","Controla el acceso por rol y cifra la información en tránsito (HTTPS/TLS)","Controla el acceso por rol y cifra la información en tránsito y en la base de datos")},
-  {id:"P12", tx:"¿El SGH registra una bitácora de accesos y modificaciones a la historia clínica?", tipo:"single", ops:escala4("No la registra","La registra, pero nadie la revisa","La registra y se revisa solo ante incidentes","La registra y se revisa periódicamente, al menos una vez al mes")}
+  {id:"P11", txSin:"¿Cómo protegen la información los sistemas o aplicativos que usa su IPRESS?", tx:"¿Cómo protege el SGH la información?", tipo:"single", ops:escala4("No cifra la información ni controla el acceso por rol","Controla el acceso por rol, pero no cifra la información","Controla el acceso por rol y cifra la información en tránsito (HTTPS/TLS)","Controla el acceso por rol y cifra la información en tránsito y en la base de datos")},
+  {id:"P12", txSin:"¿Los sistemas o aplicativos que usa su IPRESS registran una bitácora de accesos y modificaciones a la historia clínica?", tx:"¿El SGH registra una bitácora de accesos y modificaciones a la historia clínica?", tipo:"single", ops:escala4("No la registra","La registra, pero nadie la revisa","La registra y se revisa solo ante incidentes","La registra y se revisa periódicamente, al menos una vez al mes")}
  ]},
  {titulo:"Bloque 4. Automatización de procesos", preguntas:[
   {id:"P13", tx:"¿Qué proporción de la historia clínica (anamnesis, evolución, indicaciones y epicrisis) se registra de forma electrónica?", tipo:"single", ops:escala4("Menos del 25 %","Entre el 25 % y el 50 %","Entre el 51 % y el 75 %","Más del 75 %")},
@@ -145,14 +145,14 @@ const PASOS = [
   {id:"P15b", tx:"¿Cómo se consultan los resultados e imágenes de radiología (DICOM)?", tipo:"single", ops:RES_APOYO.map((t,i)=>o(t,i))},
   {id:"P15c", tx:"¿Cómo se consultan los resultados de ecografía?", tipo:"single", ops:RES_APOYO.map((t,i)=>o(t,i))},
   {id:"P15d", tx:"¿Cómo se registra la dispensación de medicamentos y cómo se reporta a SISMED (DIGEMID)?", tipo:"single", ops:escala4("En papel, y el reporte a SISMED se digita después","Se registra en hojas de cálculo u otro aplicativo aparte del SGH, y luego se carga a SISMED","Se registra en el módulo de farmacia del SGH, y se exporta o carga a SISMED por archivos","Se registra en el módulo de farmacia del SGH, conectado a SISMED de forma automática")},
-  {id:"P16", tx:"¿Qué alertas automáticas genera el SGH?", ayuda:"Marque todas las que correspondan.", tipo:"multi", excl:3, ops:[o("Alergias",1),o("Interacciones medicamentosas",1),o("Resultados críticos de laboratorio",1),o("Ninguna",0)]}
+  {id:"P16", txSin:"¿Qué alertas automáticas generan los sistemas o aplicativos que usa su IPRESS?", tx:"¿Qué alertas automáticas genera el SGH?", ayuda:"Marque todas las que correspondan.", tipo:"multi", excl:3, ops:[o("Alergias",1),o("Interacciones medicamentosas",1),o("Resultados críticos de laboratorio",1),o("Ninguna",0)]}
  ]},
  {titulo:"Bloque 5. Gobernanza TI", preguntas:[
   {id:"P17", tx:"¿Cómo está organizada el área de tecnologías de la información?", tipo:"single", ops:escala4("No hay unidad ni personal designado","Hay personal designado, pero no una unidad formal en el organigrama","Hay una unidad formal en el organigrama","Hay una unidad formal con capacidad propia para desarrollar o mantener el SGH")},
-  {id:"P17.1", tx:"¿Cuántos programadores intervienen en el desarrollo o mantenimiento del SGH en su hospital?", ayuda:"Escriba 0 si no hay ninguno.", tipo:"number", min:0, max:200},
-  {id:"P17.2", tx:"¿Quién mantiene el SGH?", tipo:"single", si:r=>r["P17.1"]===0, ops:[d("MINSA"),d("Proveedor externo"),d("Nadie")]},
+  {id:"P17.1", tx:"¿Cuántos programadores intervienen en el desarrollo o mantenimiento del SGH en su hospital?", ayuda:"Escriba 0 si no hay ninguno.", tipo:"number", si:r=>r["P1"]!==5, min:0, max:200},
+  {id:"P17.2", tx:"¿Quién mantiene el SGH?", tipo:"single", si:r=>r["P1"]!==5 && r["P17.1"]===0, ops:[d("MINSA"),d("Proveedor externo"),d("Nadie")]},
   {id:"P18", tx:"¿Están documentados los roles y responsabilidades de TI (administración de sistemas, seguridad, soporte)?", tipo:"single", ops:escala4("No existen roles definidos","Existen de manera informal","Están documentados en parte","Están documentados y vigentes en los instrumentos de gestión (MOF, ROF o Manual de Perfiles de Puestos)")},
-  {id:"P19", tx:"¿Existe un plan de continuidad operativa o de recuperación ante desastres para el SGH (por ejemplo, el Plan de Contingencia Informática)?", tipo:"single", ops:escala4("No existe","Está en elaboración","Está aprobado, pero no se ha probado","Está aprobado y se probó en el último año")},
+  {id:"P19", txSin:"¿Existe un plan de continuidad operativa o de recuperación ante desastres para los sistemas o aplicativos que usa su IPRESS (por ejemplo, el Plan de Contingencia Informática)?", tx:"¿Existe un plan de continuidad operativa o de recuperación ante desastres para el SGH (por ejemplo, el Plan de Contingencia Informática)?", tipo:"single", ops:escala4("No existe","Está en elaboración","Está aprobado, pero no se ha probado","Está aprobado y se probó en el último año")},
   {id:"P20", tx:"¿Existe un comité o instancia que decida sobre el uso y la calidad de los datos clínicos (por ejemplo, el Comité de Gobierno Digital o el Comité de Historias Clínicas)?", tipo:"single", ops:escala4("No existe","Existe de manera informal","Existe formalmente, pero no sesiona con regularidad","Existe formalmente y sesiona con regularidad")}
  ]},
  {titulo:"Bloque 6. Flujos clínicos", preguntas:[
@@ -179,6 +179,8 @@ const EN_APPS_SCRIPT = typeof google !== "undefined" && google.script && google.
 const app = document.getElementById("app");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const visible = q => !q.si || q.si(st.r);
+// IPRESS sin SGH (P1 = «Ninguno»): el enunciado se adapta a los aplicativos que usa
+const textoQ = q => (st.r["P1"]===5 && q.txSin) ? q.txSin : q.tx;
 
 /* ===== Render ===== */
 function render(){
@@ -243,7 +245,7 @@ function htmlDatos(){
 function htmlPreg(q){
   const v = st.r[q.id];
   let h = `<div class="preg ${visible(q)?"":"oculta"}" data-id="${q.id}">
-   <div class="enun"><span class="num">${q.id}.</span>${esc(q.tx)} ${q.opcional?"":'<span class="req">*</span>'}${q.ayuda?`<span class="ayuda">${esc(q.ayuda)}</span>`:""}</div>`;
+   <div class="enun"><span class="num">${q.id}.</span><span class="tx">${esc(textoQ(q))}</span> ${q.opcional?"":'<span class="req">*</span>'}${q.ayuda?`<span class="ayuda">${esc(q.ayuda)}</span>`:""}</div>`;
   if (q.tipo==="single"||q.tipo==="multi"){
     const tipoIn = q.tipo==="single"?"radio":"checkbox";
     q.ops.forEach((op,i)=>{
@@ -324,6 +326,7 @@ function refrescar(q, cont, soloCond){
   cont.classList.remove("con-error");
   // preguntas condicionales del mismo paso
   PASOS[st.paso].preguntas.forEach((p,k)=>{
+    if (p.txSin){ const t = app.querySelector(`[data-id="${CSS.escape(p.id)}"] .tx`); if (t) t.textContent = textoQ(p); }
     if (!p.si) return;
     const el = p.id ? app.querySelector(`[data-id="${CSS.escape(p.id)}"]`) : app.querySelectorAll("[data-nota]")[0];
     if (el) el.classList.toggle("oculta", !visible(p));
