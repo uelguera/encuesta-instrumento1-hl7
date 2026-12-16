@@ -176,6 +176,10 @@ let st = {paso:0, consent:false, ipress:"", cargo:"", anios:"", r:{}, otros:{}, 
 try { const g = JSON.parse(localStorage.getItem(CLAVE)||"null"); if (g && !g.enviado) st = Object.assign(st, g); } catch(e){}
 const guardarBorrador = () => { try { localStorage.setItem(CLAVE, JSON.stringify(st)); } catch(e){} };
 const EN_APPS_SCRIPT = typeof google !== "undefined" && google.script && google.script.run;
+// En GitHub Pages (vista previa) se redirige a la encuesta oficial, que sí guarda las respuestas.
+// Para ver la vista previa sin redirigir, agregue ?preview=1 al enlace.
+const URL_OFICIAL = "https://script.google.com/macros/s/AKfycbyZh1vuL_4c2usX0XdZr2w6nQyYjgCCOqsbk9SV_hri7EJRXNvJZWxbER23P5FvErWg/exec";
+if (!EN_APPS_SCRIPT && /github\.io$/.test(location.hostname) && !/[?&]preview=1/.test(location.search)) { location.replace(URL_OFICIAL); }
 
 const app = document.getElementById("app");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
