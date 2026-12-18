@@ -129,6 +129,11 @@ function registradas() {
   return out;
 }
 
+/** Ejecutar una vez desde el editor para crear la pestaña y autorizar el script. */
+function inicializar() {
+  hoja_();
+}
+
 /**
  * Datos para la pestaña «Resultados» (dashboard). Solo devuelve el código IPRESS-xx,
  * nunca el nombre ni el RENIPRESS, ni los comentarios abiertos (P28).
@@ -159,9 +164,4 @@ function datosDashboard() {
       p27: String(r[col('P27')])
     };
   });
-}
-
-/** Ejecutar una vez desde el editor para crear la pestaña y autorizar el script. */
-function inicializar() {
-  hoja_();
 }

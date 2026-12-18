@@ -55,35 +55,7 @@
   .final h2{color:var(--ok)}
   .aviso-prev{background:#fff7e6;border:1px solid #f5c26b;color:#7a4b00;padding:8px 12px;border-radius:6px;font-size:.85rem;margin-bottom:12px}
   @media (max-width:600px){.ficha{grid-template-columns:1fr}.tarjeta{padding:18px 14px}}
-  /* ===== Pestañas y dashboard ===== */
-  .tabs{background:#fff;border-bottom:1px solid var(--borde)}
-  .tabs .in{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:4px}
-  .tab{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--gris);padding:12px 16px;font-weight:600}
-  .tab.act{color:var(--az);border-bottom-color:var(--az)}
-  #dash{max-width:1100px;margin:16px auto 40px;padding:0 16px}
-  .filtros{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
-  .filtros label{font-size:.8rem;color:var(--gris);display:flex;flex-direction:column;gap:4px;min-width:180px}
-  .filtros .n{margin-left:auto;font-size:.9rem;color:var(--gris)}
-  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
-  .kpi{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:14px 16px}
-  .kpi small{display:block;color:var(--gris);font-size:.8rem}
-  .kpi b{display:block;font-size:1.9rem;color:var(--az);line-height:1.2;margin-top:4px}
-  .kpi span{font-size:.85rem;color:var(--gris)}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .graf{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:16px 16px 10px;margin-bottom:14px}
-  .graf .cab{display:flex;justify-content:space-between;align-items:start;gap:10px}
-  .graf h3{margin:0;font-size:1rem;color:var(--az)}
-  .graf p.sub{margin:2px 0 8px;font-size:.8rem;color:var(--gris)}
-  .graf .lienzo{position:relative;height:280px}
-  .graf button.png{padding:4px 10px;font-size:.78rem;background:#fff;color:var(--az);flex:none}
-  table.tab-ip{width:100%;border-collapse:collapse;font-size:.85rem}
-  table.tab-ip th{text-align:left;color:var(--gris);font-weight:600;border-bottom:1px solid var(--borde);padding:6px}
-  table.tab-ip td{border-bottom:1px solid #eef0f4;padding:6px}
-  table.tab-ip td.n{text-align:right;font-variant-numeric:tabular-nums}
-  .tabla-sc{overflow-x:auto}
-  @media (max-width:800px){.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
 <header><div class="in">
@@ -91,35 +63,8 @@
   <p>Unidad de Posgrado · Facultad de Ingeniería de Sistemas e Informática · Universidad Nacional Mayor de San Marcos</p>
 </div></header>
 
-<nav class="tabs"><div class="in">
-  <button class="tab act" data-vista="enc">Cuestionario</button>
-  <button class="tab" data-vista="dash">Resultados</button>
-</div></nav>
-
-<div id="vistaEnc">
 <div class="barra"><div class="pista"><div class="avance" id="avance"></div></div><div class="et" id="etPaso"></div></div>
 <main id="app"></main>
-</div>
-
-<section id="dash" hidden>
-  <div class="filtros">
-    <label>Región<select id="fReg"><option value="">Todas</option></select></label>
-    <label>Categoría<select id="fCat"><option value="">Todas</option></select></label>
-    <div class="n" id="fN"></div>
-  </div>
-  <div class="kpis" id="kpis"></div>
-  <div class="graf"><div class="cab"><div><h3>Nivel de interoperabilidad por dimensión</h3><p class="sub">Puntaje promedio, escala 0-3. Cortes: inicial &lt; 1; básico 1-1,99; intermedio 2-2,49; avanzado ≥ 2,5.</p></div><button class="png" data-g="gDim">Descargar PNG</button></div><div class="lienzo"><canvas id="gDim"></canvas></div></div>
-  <div class="grid2">
-    <div class="graf"><div class="cab"><div><h3>Promedio general por región</h3><p class="sub">Escala 0-3 (n = IPRESS). Líneas: cortes de nivel en 1; 2 y 2,5.</p></div><button class="png" data-g="gReg">Descargar PNG</button></div><div class="lienzo"><canvas id="gReg"></canvas></div></div>
-    <div class="graf"><div class="cab"><div><h3>IPRESS según nivel de interoperabilidad</h3><p class="sub">Número de IPRESS</p></div><button class="png" data-g="gNiv">Descargar PNG</button></div><div class="lienzo"><canvas id="gNiv"></canvas></div></div>
-    <div class="graf"><div class="cab"><div><h3>Promedio general por categoría</h3><p class="sub">Escala 0-3 (n = IPRESS). Líneas: cortes de nivel en 1; 2 y 2,5.</p></div><button class="png" data-g="gCat">Descargar PNG</button></div><div class="lienzo"><canvas id="gCat"></canvas></div></div>
-    <div class="graf"><div class="cab"><div><h3>Sistema de gestión hospitalaria (P1)</h3><p class="sub">Número de IPRESS</p></div><button class="png" data-g="gSgh">Descargar PNG</button></div><div class="lienzo"><canvas id="gSgh"></canvas></div></div>
-    <div class="graf"><div class="cab"><div><h3>Flujos clínicos priorizados (P21)</h3><p class="sub">% de IPRESS que eligen cada flujo (hasta tres)</p></div><button class="png" data-g="gP21">Descargar PNG</button></div><div class="lienzo"><canvas id="gP21"></canvas></div></div>
-    <div class="graf"><div class="cab"><div><h3>Condición indispensable para adoptar el modelo (P27)</h3><p class="sub">% de IPRESS</p></div><button class="png" data-g="gP27">Descargar PNG</button></div><div class="lienzo"><canvas id="gP27"></canvas></div></div>
-  </div>
-  <div class="graf"><div class="cab"><div><h3>Resultados por IPRESS</h3><p class="sub">Puntajes por dimensión (escala 0-3). IT: integración tecnológica · ED: estandarización de datos · SI: seguridad de información · AP: automatización de procesos · GTI: gobernanza TI.</p></div></div>
-    <div class="tabla-sc"><table class="tab-ip" id="tIp"></table></div></div>
-</section>
 
 <script>
 /* ===== Muestra: 30 IPRESS ===== */
@@ -468,6 +413,72 @@ function alertaError(msg){
 
 render();
 if (EN_APPS_SCRIPT) google.script.run.withSuccessHandler(m => { REG = m || {}; if (PASOS[st.paso] && PASOS[st.paso].tipo==="datos") render(); }).registradas();
+</script>
+</body>
+</html>
+<!-- ===== Pestaña «Resultados» (dashboard): bloque añadido al final ===== -->
+<style>
+  /* ===== Pestañas y dashboard ===== */
+  .tabs{background:#fff;border-bottom:1px solid var(--borde)}
+  .tabs .in{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:4px}
+  .tab{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--gris);padding:12px 16px;font-weight:600}
+  .tab.act{color:var(--az);border-bottom-color:var(--az)}
+  #dash{max-width:1100px;margin:16px auto 40px;padding:0 16px}
+  .filtros{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
+  .filtros label{font-size:.8rem;color:var(--gris);display:flex;flex-direction:column;gap:4px;min-width:180px}
+  .filtros .n{margin-left:auto;font-size:.9rem;color:var(--gris)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .kpi{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:14px 16px}
+  .kpi small{display:block;color:var(--gris);font-size:.8rem}
+  .kpi b{display:block;font-size:1.9rem;color:var(--az);line-height:1.2;margin-top:4px}
+  .kpi span{font-size:.85rem;color:var(--gris)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .graf{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:16px 16px 10px;margin-bottom:14px}
+  .graf .cab{display:flex;justify-content:space-between;align-items:start;gap:10px}
+  .graf h3{margin:0;font-size:1rem;color:var(--az)}
+  .graf p.sub{margin:2px 0 8px;font-size:.8rem;color:var(--gris)}
+  .graf .lienzo{position:relative;height:280px}
+  .graf button.png{padding:4px 10px;font-size:.78rem;background:#fff;color:var(--az);flex:none}
+  table.tab-ip{width:100%;border-collapse:collapse;font-size:.85rem}
+  table.tab-ip th{text-align:left;color:var(--gris);font-weight:600;border-bottom:1px solid var(--borde);padding:6px}
+  table.tab-ip td{border-bottom:1px solid #eef0f4;padding:6px}
+  table.tab-ip td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .tabla-sc{overflow-x:auto}
+  @media (max-width:800px){.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<template id="tplNav"><nav class="tabs"><div class="in">
+  <button class="tab act" data-vista="enc">Cuestionario</button>
+  <button class="tab" data-vista="dash">Resultados</button>
+</div></nav></template>
+<template id="tplDash"><section id="dash" hidden>
+  <div class="filtros">
+    <label>Región<select id="fReg"><option value="">Todas</option></select></label>
+    <label>Categoría<select id="fCat"><option value="">Todas</option></select></label>
+    <div class="n" id="fN"></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="graf"><div class="cab"><div><h3>Nivel de interoperabilidad por dimensión</h3><p class="sub">Puntaje promedio, escala 0-3. Cortes: inicial &lt; 1; básico 1-1,99; intermedio 2-2,49; avanzado ≥ 2,5.</p></div><button class="png" data-g="gDim">Descargar PNG</button></div><div class="lienzo"><canvas id="gDim"></canvas></div></div>
+  <div class="grid2">
+    <div class="graf"><div class="cab"><div><h3>Promedio general por región</h3><p class="sub">Escala 0-3 (n = IPRESS). Líneas: cortes de nivel en 1; 2 y 2,5.</p></div><button class="png" data-g="gReg">Descargar PNG</button></div><div class="lienzo"><canvas id="gReg"></canvas></div></div>
+    <div class="graf"><div class="cab"><div><h3>IPRESS según nivel de interoperabilidad</h3><p class="sub">Número de IPRESS</p></div><button class="png" data-g="gNiv">Descargar PNG</button></div><div class="lienzo"><canvas id="gNiv"></canvas></div></div>
+    <div class="graf"><div class="cab"><div><h3>Promedio general por categoría</h3><p class="sub">Escala 0-3 (n = IPRESS). Líneas: cortes de nivel en 1; 2 y 2,5.</p></div><button class="png" data-g="gCat">Descargar PNG</button></div><div class="lienzo"><canvas id="gCat"></canvas></div></div>
+    <div class="graf"><div class="cab"><div><h3>Sistema de gestión hospitalaria (P1)</h3><p class="sub">Número de IPRESS</p></div><button class="png" data-g="gSgh">Descargar PNG</button></div><div class="lienzo"><canvas id="gSgh"></canvas></div></div>
+    <div class="graf"><div class="cab"><div><h3>Flujos clínicos priorizados (P21)</h3><p class="sub">% de IPRESS que eligen cada flujo (hasta tres)</p></div><button class="png" data-g="gP21">Descargar PNG</button></div><div class="lienzo"><canvas id="gP21"></canvas></div></div>
+    <div class="graf"><div class="cab"><div><h3>Condición indispensable para adoptar el modelo (P27)</h3><p class="sub">% de IPRESS</p></div><button class="png" data-g="gP27">Descargar PNG</button></div><div class="lienzo"><canvas id="gP27"></canvas></div></div>
+  </div>
+  <div class="graf"><div class="cab"><div><h3>Resultados por IPRESS</h3><p class="sub">Puntajes por dimensión (escala 0-3). IT: integración tecnológica · ED: estandarización de datos · SI: seguridad de información · AP: automatización de procesos · GTI: gobernanza TI.</p></div></div>
+    <div class="tabla-sc"><table class="tab-ip" id="tIp"></table></div></div>
+</section></template>
+<script>
+// Monta las pestañas y la sección de resultados sin tocar el resto de la página
+(function montarDash(){
+  document.querySelector("header").insertAdjacentHTML("afterend", document.getElementById("tplNav").innerHTML);
+  const barra = document.querySelector(".barra"), principal = document.getElementById("app");
+  const ve = document.createElement("div"); ve.id = "vistaEnc";
+  barra.before(ve); ve.append(barra, principal);
+  ve.insertAdjacentHTML("afterend", document.getElementById("tplDash").innerHTML);
+})();
 
 /* ===== Pestaña «Resultados» (dashboard) ===== */
 const DASH = {datos:null, graf:{}};
@@ -609,5 +620,3 @@ document.querySelectorAll("button.png").forEach(b => b.onclick = () => {
   v.onclick = e => { if (e.target===v || e.target.id==="cerrarImg") v.remove(); };
 });
 </script>
-</body>
-</html>
