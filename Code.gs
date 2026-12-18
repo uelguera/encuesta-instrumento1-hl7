@@ -129,6 +129,38 @@ function registradas() {
   return out;
 }
 
+/**
+ * Datos para la pestaña «Resultados» (dashboard). Solo devuelve el código IPRESS-xx,
+ * nunca el nombre ni el RENIPRESS, ni los comentarios abiertos (P28).
+ * Si una IPRESS respondió más de una vez, se usa su última respuesta.
+ */
+function datosDashboard() {
+  const sh = hoja_();
+  if (sh.getLastRow() < 2) return [];
+  const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const col = n => h.indexOf(n);
+  const filas = sh.getRange(2, 1, sh.getLastRow() - 1, h.length).getValues();
+  const dims = DIMENSIONES.map(d => col('Dim: ' + d[0]));
+  const num = v => (v === '' || v == null) ? null : Number(v);
+  const ultimo = {};
+  filas.forEach(r => { if (r[col('Código')]) ultimo[r[col('Código')]] = r; });
+  return Object.keys(ultimo).sort().map(c => {
+    const r = ultimo[c];
+    return {
+      c: c,
+      reg: String(r[col('Región')]),
+      cat: String(r[col('Categoría')]),
+      dims: dims.map(i => num(r[i])),
+      g: num(r[col('Promedio general')]),
+      niv: String(r[col('Nivel')]),
+      p1: String(r[col('P1')]),
+      p5: String(r[col('P5')]),
+      p21: String(r[col('P21')]),
+      p27: String(r[col('P27')])
+    };
+  });
+}
+
 /** Ejecutar una vez desde el editor para crear la pestaña y autorizar el script. */
 function inicializar() {
   hoja_();

@@ -55,7 +55,35 @@
   .final h2{color:var(--ok)}
   .aviso-prev{background:#fff7e6;border:1px solid #f5c26b;color:#7a4b00;padding:8px 12px;border-radius:6px;font-size:.85rem;margin-bottom:12px}
   @media (max-width:600px){.ficha{grid-template-columns:1fr}.tarjeta{padding:18px 14px}}
+  /* ===== Pestañas y dashboard ===== */
+  .tabs{background:#fff;border-bottom:1px solid var(--borde)}
+  .tabs .in{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:4px}
+  .tab{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--gris);padding:12px 16px;font-weight:600}
+  .tab.act{color:var(--az);border-bottom-color:var(--az)}
+  #dash{max-width:1100px;margin:16px auto 40px;padding:0 16px}
+  .filtros{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
+  .filtros label{font-size:.8rem;color:var(--gris);display:flex;flex-direction:column;gap:4px;min-width:180px}
+  .filtros .n{margin-left:auto;font-size:.9rem;color:var(--gris)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .kpi{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:14px 16px}
+  .kpi small{display:block;color:var(--gris);font-size:.8rem}
+  .kpi b{display:block;font-size:1.9rem;color:var(--az);line-height:1.2;margin-top:4px}
+  .kpi span{font-size:.85rem;color:var(--gris)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .graf{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:16px 16px 10px;margin-bottom:14px}
+  .graf .cab{display:flex;justify-content:space-between;align-items:start;gap:10px}
+  .graf h3{margin:0;font-size:1rem;color:var(--az)}
+  .graf p.sub{margin:2px 0 8px;font-size:.8rem;color:var(--gris)}
+  .graf .lienzo{position:relative;height:280px}
+  .graf button.png{padding:4px 10px;font-size:.78rem;background:#fff;color:var(--az);flex:none}
+  table.tab-ip{width:100%;border-collapse:collapse;font-size:.85rem}
+  table.tab-ip th{text-align:left;color:var(--gris);font-weight:600;border-bottom:1px solid var(--borde);padding:6px}
+  table.tab-ip td{border-bottom:1px solid #eef0f4;padding:6px}
+  table.tab-ip td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .tabla-sc{overflow-x:auto}
+  @media (max-width:800px){.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
 <header><div class="in">
@@ -63,8 +91,35 @@
   <p>Unidad de Posgrado · Facultad de Ingeniería de Sistemas e Informática · Universidad Nacional Mayor de San Marcos</p>
 </div></header>
 
+<nav class="tabs"><div class="in">
+  <button class="tab act" data-vista="enc">Cuestionario</button>
+  <button class="tab" data-vista="dash">Resultados</button>
+</div></nav>
+
+<div id="vistaEnc">
 <div class="barra"><div class="pista"><div class="avance" id="avance"></div></div><div class="et" id="etPaso"></div></div>
 <main id="app"></main>
+</div>
+
+<section id="dash" hidden>
+  <div class="filtros">
+    <label>Región<select id="fReg"><option value="">Todas</option></select></label>
+    <label>Categoría<select id="fCat"><option value="">Todas</option></select></label>
+    <div class="n" id="fN"></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="graf"><div class="cab"><div><h3>Nivel de interoperabilidad por dimensión</h3><p class="sub">Puntaje promedio, escala 0-3. Cortes: inicial &lt; 1; básico 1-1,99; intermedio 2-2,49; avanzado ≥ 2,5.</p></div><button class="png" data-g="gDim">Descargar PNG</button></div><div class="lienzo"><canvas id="gDim"></canvas></div></div>
+  <div class="grid2">
+    <div class="graf"><div class="cab"><div><h3>Promedio general por región</h3><p class="sub">Escala 0-3 (n = IPRESS). Líneas: cortes de nivel en 1; 2 y 2,5.</p></div><button class="png" data-g="gReg">Descargar PNG</button></div><div class="lienzo"><canvas id="gReg"></canvas></div></div>
+    <div class="graf"><div class="cab"><div><h3>IPRESS según nivel de interoperabilidad</h3><p class="sub">Número de IPRESS</p></div><button class="png" data-g="gNiv">Descargar PNG</button></div><div class="lienzo"><canvas id="gNiv"></canvas></div></div>
+    <div class="graf"><div class="cab"><div><h3>Promedio general por categoría</h3><p class="sub">Escala 0-3 (n = IPRESS). Líneas: cortes de nivel en 1; 2 y 2,5.</p></div><button class="png" data-g="gCat">Descargar PNG</button></div><div class="lienzo"><canvas id="gCat"></canvas></div></div>
+    <div class="graf"><div class="cab"><div><h3>Sistema de gestión hospitalaria (P1)</h3><p class="sub">Número de IPRESS</p></div><button class="png" data-g="gSgh">Descargar PNG</button></div><div class="lienzo"><canvas id="gSgh"></canvas></div></div>
+    <div class="graf"><div class="cab"><div><h3>Flujos clínicos priorizados (P21)</h3><p class="sub">% de IPRESS que eligen cada flujo (hasta tres)</p></div><button class="png" data-g="gP21">Descargar PNG</button></div><div class="lienzo"><canvas id="gP21"></canvas></div></div>
+    <div class="graf"><div class="cab"><div><h3>Condición indispensable para adoptar el modelo (P27)</h3><p class="sub">% de IPRESS</p></div><button class="png" data-g="gP27">Descargar PNG</button></div><div class="lienzo"><canvas id="gP27"></canvas></div></div>
+  </div>
+  <div class="graf"><div class="cab"><div><h3>Resultados por IPRESS</h3><p class="sub">Puntajes por dimensión (escala 0-3). IT: integración tecnológica · ED: estandarización de datos · SI: seguridad de información · AP: automatización de procesos · GTI: gobernanza TI.</p></div></div>
+    <div class="tabla-sc"><table class="tab-ip" id="tIp"></table></div></div>
+</section>
 
 <script>
 /* ===== Muestra: 30 IPRESS ===== */
@@ -413,6 +468,146 @@ function alertaError(msg){
 
 render();
 if (EN_APPS_SCRIPT) google.script.run.withSuccessHandler(m => { REG = m || {}; if (PASOS[st.paso] && PASOS[st.paso].tipo==="datos") render(); }).registradas();
+
+/* ===== Pestaña «Resultados» (dashboard) ===== */
+const DASH = {datos:null, graf:{}};
+const DIMS = ["Integración tecnológica","Estandarización de datos","Seguridad de información","Automatización de procesos","Gobernanza TI"];
+const DIM_CORTO = ["IT","ED","SI","AP","GTI"];
+const NIVELES = ["Inicial","Básico","Intermedio","Avanzado"];
+const COL = "#2f5d9e", COL2 = "#1d3f72", COL_NIV = ["#9dc8f7","#519ced","#2370cd","#0e3d7e"];
+const nf = (v, d=2) => v==null || isNaN(v) ? "—" : Number(v).toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d});
+const media = a => { const v = a.filter(x => x!=null && !isNaN(x)); return v.length ? v.reduce((s,x)=>s+x,0)/v.length : null; };
+const nivelDe = x => x==null ? "—" : x<1 ? "Inicial" : x<2 ? "Básico" : x<2.5 ? "Intermedio" : "Avanzado";
+
+function cambiarVista(v){
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("act", b.dataset.vista===v));
+  document.getElementById("vistaEnc").hidden = v!=="enc";
+  document.getElementById("dash").hidden = v!=="dash";
+  if (v==="dash") cargarDash();
+}
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => cambiarVista(b.dataset.vista));
+
+function cargarDash(){
+  if (DASH.datos) return pintarDash();
+  const k = document.getElementById("kpis");
+  if (!EN_APPS_SCRIPT){ k.innerHTML = `<div class="kpi" style="grid-column:1/-1"><span>Vista previa: los resultados solo se muestran en la aplicación oficial, que lee la hoja de respuestas.</span></div>`; return; }
+  k.innerHTML = `<div class="kpi" style="grid-column:1/-1"><span>Cargando resultados…</span></div>`;
+  google.script.run
+    .withSuccessHandler(d => {
+      DASH.datos = d || [];
+      const opts = (id, vals) => { const s = document.getElementById(id); [...new Set(vals)].sort().forEach(v => s.insertAdjacentHTML("beforeend", `<option>${esc(v)}</option>`)); s.onchange = pintarDash; };
+      opts("fReg", DASH.datos.map(x => x.reg)); opts("fCat", DASH.datos.map(x => x.cat));
+      pintarDash();
+    })
+    .withFailureHandler(e => { k.innerHTML = `<div class="kpi" style="grid-column:1/-1"><span>No se pudieron cargar los resultados: ${esc(e.message||e)}</span></div>`; })
+    .datosDashboard();
+}
+
+// Líneas de corte de los niveles en los gráficos de escala 0-3
+const cortes = {id:"cortes", afterDatasetsDraw(ch, a, o){
+  if (!o || !o.on) return;
+  const {ctx, chartArea:{top,bottom,left,right}, scales} = ch;
+  const eje = ch.options.indexAxis==="y" ? scales.x : scales.y;
+  ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle="#9ca3af"; ctx.lineWidth=1; ctx.fillStyle="#6b7280"; ctx.font="11px Segoe UI, Arial";
+  [[1,"Básico"],[2,"Intermedio"],[2.5,"Avanzado"]].forEach(([v,t]) => {
+    const p = eje.getPixelForValue(v); ctx.beginPath();
+    if (ch.options.indexAxis==="y"){ ctx.moveTo(p,top); ctx.lineTo(p,bottom); ctx.stroke(); if (right-left > 480){ ctx.textAlign = v===2 ? "right" : "left"; ctx.fillText(t, v===2 ? p-3 : p+3, top-4); } }
+    else { ctx.moveTo(left,p); ctx.lineTo(right,p); ctx.stroke(); ctx.fillText(t,left+4,p-3); }
+  });
+  ctx.restore();
+}};
+// Etiqueta de valor al final de cada barra
+const etiquetas = {id:"etiquetas", afterDatasetsDraw(ch, a, o){
+  const {ctx} = ch; ctx.save(); ctx.fillStyle="#1f2937"; ctx.font="12px Segoe UI, Arial";
+  ch.getDatasetMeta(0).data.forEach((b,i) => {
+    const t = o.fmt ? o.fmt(ch.data.datasets[0].data[i], i) : String(ch.data.datasets[0].data[i]);
+    if (ch.options.indexAxis==="y"){ ctx.textBaseline="middle"; ctx.fillText(t, b.x+6, b.y); }
+    else { ctx.textAlign="center"; ctx.fillText(t, b.x, b.y-6); }
+  });
+  ctx.restore();
+}};
+// Fondo blanco para que el PNG descargado no sea transparente
+const fondo = {id:"fondo", beforeDraw(ch){ const c=ch.ctx; c.save(); c.globalCompositeOperation="destination-over"; c.fillStyle="#fff"; c.fillRect(0,0,ch.width,ch.height); c.restore(); }};
+if (window.Chart) Chart.register(fondo);
+
+function barras(id, etiquetasX, valores, {horizontal=true, max, colores, fmt, escala03=false, sufijo=""}={}){
+  if (DASH.graf[id]) DASH.graf[id].destroy();
+  const ejeV = {beginAtZero:true, max, grid:{color:"#eef0f4"}, ticks:{callback:v => nf(v, v%1?1:0)+sufijo}};
+  const ejeC = {grid:{display:false}, ticks:{autoSkip:false, callback(v){ const t=this.getLabelForValue(v); return partir(t); }}};
+  DASH.graf[id] = new Chart(document.getElementById(id), {
+    type:"bar",
+    data:{labels:etiquetasX, datasets:[{data:valores, backgroundColor:colores||COL, borderRadius:4, maxBarThickness:34}]},
+    options:{indexAxis:horizontal?"y":"x", responsive:true, maintainAspectRatio:false, animation:false,
+      layout:{padding:{right:horizontal?95:0, top:escala03?16:(horizontal?4:20)}},
+      scales: horizontal ? {x:ejeV, y:ejeC} : {x:ejeC, y:ejeV},
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c => fmt ? fmt(c.raw, c.dataIndex) : String(c.raw)}},
+        cortes:{on:escala03}, etiquetas:{fmt}}},
+    plugins:[cortes, etiquetas]
+  });
+}
+
+// Parte etiquetas largas en varias líneas
+function partir(t, max=26){ const w=String(t).split(" "), l=[""]; w.forEach(x => { if ((l[l.length-1]+" "+x).trim().length>max) l.push(x); else l[l.length-1]=(l[l.length-1]+" "+x).trim(); }); return l.length>1?l:l[0]; }
+
+function conteo(lista, sep){
+  const c = {}; lista.forEach(s => String(s||"").split(sep).map(x => x.trim()).filter(Boolean).forEach(x => c[x]=(c[x]||0)+1));
+  return Object.entries(c).sort((a,b) => b[1]-a[1]);
+}
+
+function pintarDash(){
+  const fr = document.getElementById("fReg").value, fc = document.getElementById("fCat").value;
+  const d = DASH.datos.filter(x => (!fr || x.reg===fr) && (!fc || x.cat===fc)).sort((a,b) => a.c.localeCompare(b.c));
+  const n = d.length;
+  document.getElementById("fN").textContent = `${n} de ${DASH.datos.length} IPRESS`;
+  if (!n){ document.getElementById("kpis").innerHTML = `<div class="kpi" style="grid-column:1/-1"><span>No hay IPRESS con estos filtros.</span></div>`; return; }
+  const g = media(d.map(x => x.g));
+  const sinSgh = d.filter(x => /^Ninguno/.test(x.p1)).length;
+  const sinEst = d.filter(x => /^Ninguno/.test(x.p5)).length;
+  const pct = k => nf(100*k/n,1)+" %";
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi"><small>IPRESS que respondieron</small><b>${n}</b><span>de 30 en la muestra</span></div>
+    <div class="kpi"><small>Promedio general (0-3)</small><b>${nf(g)}</b><span>Nivel ${nivelDe(g).toLowerCase()}</span></div>
+    <div class="kpi"><small>IPRESS sin SGH</small><b>${pct(sinSgh)}</b><span>${sinSgh} de ${n}</span></div>
+    <div class="kpi"><small>Sin estándar HL7/FHIR en uso</small><b>${pct(sinEst)}</b><span>${sinEst} de ${n}</span></div>`;
+
+  const md = DIMS.map((_,i) => media(d.map(x => x.dims[i])));
+  barras("gDim", DIMS.concat(["Promedio general"]), md.concat([g]).map(v => +v.toFixed(2)), {max:3, escala03:true, colores:[COL,COL,COL,COL,COL,COL2], fmt:v => nf(v)});
+
+  const grupo = (clave) => { const m = {}; d.forEach(x => (m[x[clave]] = m[x[clave]]||[]).push(x.g)); return Object.entries(m).map(([k,v]) => [k, media(v), v.length]).sort((a,b) => b[1]-a[1]); };
+  const gr = grupo("reg"); barras("gReg", gr.map(x => `${x[0]} (n = ${x[2]})`), gr.map(x => +x[1].toFixed(2)), {max:3, escala03:true, fmt:v => nf(v)});
+  const gc = grupo("cat").sort((a,b) => a[0].localeCompare(b[0])); barras("gCat", gc.map(x => `${x[0]} (n = ${x[2]})`), gc.map(x => +x[1].toFixed(2)), {max:3, escala03:true, fmt:v => nf(v)});
+
+  const cn = NIVELES.map(k => d.filter(x => x.niv===k).length);
+  barras("gNiv", NIVELES, cn, {horizontal:false, colores:COL_NIV, max:Math.max(...cn)+3, fmt:v => `${v} (${nf(100*v/n,1)} %)`});
+
+  const sgh = conteo(d.map(x => x.p1.replace(/^Otro:\s*/,"").replace(/^Ninguno.*/,"Ninguno (sin SGH)").replace(/ \(desarrollo propio.*\)/,"")), "|");
+  barras("gSgh", sgh.map(x => x[0]), sgh.map(x => x[1]), {fmt:v => `${v} (${nf(100*v/n,1)} %)`});
+
+  const f21 = conteo(d.map(x => x.p21), ";");
+  barras("gP21", f21.map(x => x[0]), f21.map(x => +(100*x[1]/n).toFixed(1)), {max:100, sufijo:" %", fmt:(v,i) => `${f21[i][1]} (${nf(v,1)} %)`});
+  const f27 = conteo(d.map(x => x.p27), "|");
+  barras("gP27", f27.map(x => x[0]), f27.map(x => +(100*x[1]/n).toFixed(1)), {max:100, sufijo:" %", fmt:(v,i) => `${f27[i][1]} (${nf(v,1)} %)`});
+
+  document.getElementById("tIp").innerHTML = `<tr><th>Código</th><th>Región</th><th>Categoría</th>${DIM_CORTO.map(x=>`<th>${x}</th>`).join("")}<th>Promedio</th><th>Nivel</th></tr>` +
+    d.map(x => `<tr><td>${esc(x.c)}</td><td>${esc(x.reg)}</td><td>${esc(x.cat)}</td>${x.dims.map(v=>`<td class="n">${nf(v)}</td>`).join("")}<td class="n"><b>${nf(x.g)}</b></td><td>${esc(x.niv)}</td></tr>`).join("");
+}
+
+// Descarga del gráfico en PNG (alta resolución, fondo blanco) para usarlo en la tesis
+document.querySelectorAll("button.png").forEach(b => b.onclick = () => {
+  const ch = DASH.graf[b.dataset.g]; if (!ch) return;
+  const r = ch.options.devicePixelRatio; ch.options.devicePixelRatio = 3; ch.resize();
+  const url = ch.toBase64Image("image/png", 1);
+  ch.options.devicePixelRatio = r; ch.resize();
+  // Apps Script puede bloquear la descarga directa: se muestra la imagen para guardarla con clic derecho
+  const v = document.createElement("div");
+  v.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px";
+  v.innerHTML = `<div style="background:#fff;border-radius:10px;padding:16px;max-width:900px;width:100%;text-align:center">
+    <img src="${url}" alt="Gráfico" style="max-width:100%;border:1px solid var(--borde)">
+    <p style="font-size:.9rem;color:var(--gris);margin:10px 0">Clic derecho sobre la imagen → «Guardar imagen como…» (PNG en alta resolución).</p>
+    <a href="${url}" download="${b.dataset.g}.png"><button class="prim">Descargar</button></a> <button class="sec" id="cerrarImg">Cerrar</button></div>`;
+  document.body.appendChild(v);
+  v.onclick = e => { if (e.target===v || e.target.id==="cerrarImg") v.remove(); };
+});
 </script>
 </body>
 </html>

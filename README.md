@@ -21,6 +21,17 @@ Tesis de maestría: *Diseño de un modelo de interoperabilidad HL7 para la integ
 
 Al cambiar el código: **Implementar → Administrar implementaciones → Editar → Nueva versión** (la URL no cambia).
 
+## Pestaña «Resultados» (dashboard)
+
+La página tiene dos pestañas: **Cuestionario** y **Resultados**. La segunda lee la hoja «Respuestas» mediante `datosDashboard()` y muestra:
+
+- Indicadores clave: IPRESS que respondieron, promedio general y nivel, % sin SGH y % sin estándar HL7/FHIR.
+- Gráficos: nivel por dimensión, por región y por categoría (con los cortes de nivel), distribución de niveles, SGH utilizado (P1), flujos priorizados (P21) y condición de adopción (P27).
+- Tabla de resultados por IPRESS (solo código IPRESS-xx).
+- Filtros por región y categoría. Cada gráfico se puede descargar en PNG de alta resolución para la tesis.
+
+La pestaña es visible para cualquier persona con el enlace. No muestra nombres, RENIPRESS ni comentarios abiertos (P28). Si una IPRESS respondió más de una vez, se usa su última respuesta. Los gráficos usan Chart.js desde cdnjs.
+
 ## Puntaje
 
 - Bloques 1 a 5: cada opción vale de 0 a 3; la dimensión es el promedio de sus ítems.
